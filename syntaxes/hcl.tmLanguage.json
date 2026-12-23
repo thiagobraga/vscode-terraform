@@ -1,0 +1,19 @@
+{
+  "name": "HCL",
+  "scopeName": "source.hcl",
+  "patterns": [{ "include": "source.hcl.terraform" }],
+  "injections": {
+    "L:meta.embedded.block - meta.interpolation": {
+      "patterns": [{ "include": "source.hcl.terraform#templates" }]
+    },
+    "L:meta.for.terraform - comment - ((string | meta.embedded.block) - meta.interpolation) - (meta.interpolation string - (meta.interpolation string meta.interpolation))": {
+      "patterns": [{ "include": "source.hcl.terraform#for-iterator" }]
+    },
+    "L:meta.for.terraform meta.for.terraform - comment - ((string | meta.embedded.block) - meta.interpolation) - (meta.interpolation string - (meta.interpolation string meta.interpolation))": {
+      "patterns": [{ "include": "source.hcl.terraform#nested-for-iterator" }]
+    },
+    "L:meta.dynamic.terraform - comment - ((string | meta.embedded.block) - meta.interpolation) - (meta.interpolation string - (meta.interpolation string meta.interpolation))": {
+      "patterns": [{ "include": "source.hcl.terraform#dynamic-iterator" }]
+    }
+  }
+}

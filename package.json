@@ -1,0 +1,52 @@
+{
+  "name": "terraform-syntax",
+  "displayName": "Terraform Syntax",
+  "description": "Syntax highlighting for Terraform, OpenTofu and HCL.",
+  "version": "0.1.0",
+  "publisher": "thiagobraga",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages"],
+  "scripts": { "test": "node --test test/*.test.js" },
+  "devDependencies": {
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "terraform",
+        "aliases": ["Terraform"],
+        "extensions": [".tf", ".tfvars", ".tofu", ".tftest.hcl"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "hcl",
+        "aliases": ["HCL"],
+        "extensions": [".hcl"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "terraform",
+        "scopeName": "source.hcl.terraform",
+        "path": "./syntaxes/terraform.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.json": "json",
+          "meta.embedded.block.yaml": "yaml",
+          "meta.embedded.block.shellscript": "shellscript"
+        }
+      },
+      {
+        "language": "hcl",
+        "scopeName": "source.hcl",
+        "path": "./syntaxes/hcl.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.json": "json",
+          "meta.embedded.block.yaml": "yaml",
+          "meta.embedded.block.shellscript": "shellscript"
+        }
+      }
+    ]
+  }
+}

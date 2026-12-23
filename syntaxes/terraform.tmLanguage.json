@@ -1,0 +1,406 @@
+{
+  "name": "Terraform",
+  "scopeName": "source.hcl.terraform",
+  "patterns": [{ "include": "#body" }],
+  "injections": {
+    "L:meta.embedded.block - meta.interpolation": {
+      "patterns": [{ "include": "#templates" }]
+    },
+    "L:meta.for.terraform - comment - ((string | meta.embedded.block) - meta.interpolation) - (meta.interpolation string - (meta.interpolation string meta.interpolation))": {
+      "patterns": [{ "include": "#for-iterator" }]
+    },
+    "L:meta.for.terraform meta.for.terraform - comment - ((string | meta.embedded.block) - meta.interpolation) - (meta.interpolation string - (meta.interpolation string meta.interpolation))": {
+      "patterns": [{ "include": "#nested-for-iterator" }]
+    },
+    "L:meta.dynamic.terraform - comment - ((string | meta.embedded.block) - meta.interpolation) - (meta.interpolation string - (meta.interpolation string meta.interpolation))": {
+      "patterns": [{ "include": "#dynamic-iterator" }]
+    }
+  },
+  "repository": {
+    "body": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#block" },
+        { "include": "#attribute" },
+        { "include": "#expression" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.number-sign.terraform", "match": "#.*$" },
+        { "name": "comment.line.double-slash.terraform", "match": "//.*$" },
+        { "name": "comment.block.terraform", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "block": {
+      "begin": "(?:^|(?<=\\{|\\*/))\\s*([\\p{L}_][\\w-]*)(?=(?:\\s+(?:\"[^\"]*\"|[\\p{L}_][\\w-]*))*\\s*\\{)",
+      "beginCaptures": { "1": { "name": "storage.type.block.terraform" } },
+      "end": "(?<=\\})",
+      "patterns": [
+        {
+          "match": "\\G\\s*(\"[^\"]*\"|[\\p{L}_][\\w-]*)",
+          "captures": { "1": { "name": "entity.name.type.class.label.terraform" } }
+        },
+        { "name": "entity.name.function.label.terraform", "match": "\"[^\"]*\"|[\\p{L}_][\\w-]*" },
+        {
+          "begin": "\\{",
+          "beginCaptures": { "0": { "name": "punctuation.section.block.begin.terraform" } },
+          "end": "\\}",
+          "endCaptures": { "0": { "name": "punctuation.section.block.end.terraform" } },
+          "patterns": [
+            {
+              "begin": "\\G(?!\\})(?<=(?:^|[{}/])\\s*module\\b[^{}]*\\{)",
+              "end": "(?=\\})",
+              "patterns": [{ "include": "#module-arguments" }, { "include": "#body" }]
+            },
+            {
+              "begin": "\\G(?!\\})(?<=(?:^|[{}/])\\s*(?:(?:resource|data|ephemeral|list|import)\\b|action\\s+\")[^{}]*\\{)",
+              "end": "(?=\\})",
+              "patterns": [{ "include": "#resource-arguments" }, { "include": "#body" }]
+            },
+            {
+              "begin": "\\G(?!\\})(?<=(?:^|[{}/])\\s*(?:run|component|stack)\\b[^{}]*\\{)",
+              "end": "(?=\\})",
+              "patterns": [{ "include": "#providers-argument" }, { "include": "#body" }]
+            },
+            {
+              "name": "meta.dynamic.terraform",
+              "begin": "\\G(?!\\})(?<=(?:^|[{}/])\\s*dynamic\\b[^{}]*\\{)",
+              "end": "(?=\\})",
+              "patterns": [{ "include": "#body" }]
+            },
+            { "include": "#body" }
+          ]
+        }
+      ]
+    },
+    "module-arguments": {
+      "match": "(?:^|(?<=\\{|\\*/))\\s*(count|providers|source|version)\\s*(=)(?![=>])",
+      "captures": {
+        "1": { "name": "keyword.other.meta-argument.terraform" },
+        "2": { "name": "keyword.operator.assignment.terraform" }
+      }
+    },
+    "resource-arguments": {
+      "match": "(?:^|(?<=\\{|\\*/))\\s*(count|provider)\\s*(=)(?![=>])",
+      "captures": {
+        "1": { "name": "keyword.other.meta-argument.terraform" },
+        "2": { "name": "keyword.operator.assignment.terraform" }
+      }
+    },
+    "providers-argument": {
+      "match": "(?:^|(?<=\\{|\\*/))\\s*(providers)\\s*(=)(?![=>])",
+      "captures": {
+        "1": { "name": "keyword.other.meta-argument.terraform" },
+        "2": { "name": "keyword.operator.assignment.terraform" }
+      }
+    },
+    "attribute": {
+      "patterns": [
+        {
+          "match": "(?:^|(?<=\\{|\\*/))\\s*(for_each|depends_on)\\s*(=)(?![=>])",
+          "captures": {
+            "1": { "name": "keyword.other.meta-argument.terraform" },
+            "2": { "name": "keyword.operator.assignment.terraform" }
+          }
+        },
+        {
+          "match": "(?:^|(?<=\\{|\\*/))\\s*([\\p{L}_][\\w-]*)\\s*(=)(?![=>])",
+          "captures": {
+            "1": { "name": "entity.other.attribute-name.terraform" },
+            "2": { "name": "keyword.operator.assignment.terraform" }
+          }
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#heredoc" },
+        { "include": "#string" },
+        { "include": "#number" },
+        { "include": "#keywords" },
+        { "include": "#types" },
+        { "include": "#reference" },
+        { "include": "#function" },
+        { "include": "#object" },
+        { "include": "#brackets" },
+        { "include": "#operators" },
+        { "include": "#identifier" }
+      ]
+    },
+    "string": {
+      "name": "string.quoted.double.terraform",
+      "begin": "\"",
+      "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.terraform" } },
+      "end": "(\")|$",
+      "endCaptures": { "1": { "name": "punctuation.definition.string.end.terraform" } },
+      "patterns": [
+        { "name": "constant.character.escape.terraform", "match": "\\\\(?:[nrt\"\\\\]|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})" },
+        { "include": "#templates" }
+      ]
+    },
+    "templates": {
+      "patterns": [
+        { "name": "constant.character.escape.terraform", "match": "\\$\\$\\{|%%\\{" },
+        {
+          "name": "meta.interpolation.terraform meta.embedded.expression.terraform embedded.terraform",
+          "begin": "\\$\\{~?",
+          "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.terraform keyword.other.interpolation.terraform" } },
+          "end": "~?\\}",
+          "endCaptures": { "0": { "name": "punctuation.section.embedded.end.terraform keyword.other.interpolation.terraform" } },
+          "patterns": [
+            {
+              "match": "\\G(?<!\"\\$\\{)\\s*([a-z][a-z0-9]*_[\\w-]+)(?=\\.[\\p{L}_][\\w-]*\\s*~?\\})",
+              "captures": { "1": { "name": "variable.other.readwrite.terraform" } }
+            },
+            { "include": "#expression" }
+          ]
+        },
+        {
+          "name": "meta.interpolation.directive.terraform meta.embedded.expression.terraform embedded.terraform",
+          "begin": "%\\{~?",
+          "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.terraform keyword.other.interpolation.terraform" } },
+          "end": "~?\\}",
+          "endCaptures": { "0": { "name": "punctuation.section.embedded.end.terraform keyword.other.interpolation.terraform" } },
+          "patterns": [
+            { "include": "#for-header" },
+            { "name": "keyword.control.directive.terraform", "match": "\\b(?:if|else|endif|for|in|endfor)\\b" },
+            { "include": "#expression" }
+          ]
+        }
+      ]
+    },
+    "heredoc": {
+      "patterns": [
+        {
+          "begin": "(<<-?)\\s*(JSON|POLICY)\\s*$",
+          "beginCaptures": {
+            "1": { "name": "keyword.operator.heredoc.terraform" },
+            "2": { "name": "keyword.control.heredoc.terraform" }
+          },
+          "end": "^\\s*(\\2)\\s*$",
+          "endCaptures": { "1": { "name": "keyword.control.heredoc.terraform" } },
+          "patterns": [
+            {
+              "begin": "^(?!\\s*(?:JSON|POLICY)\\s*$)",
+              "while": "^(?!\\s*(?:JSON|POLICY)\\s*$)",
+              "contentName": "meta.embedded.block.json",
+              "patterns": [{ "include": "source.json" }, { "include": "#templates" }]
+            }
+          ]
+        },
+        {
+          "begin": "(<<-?)\\s*(YAML|YML)\\s*$",
+          "beginCaptures": {
+            "1": { "name": "keyword.operator.heredoc.terraform" },
+            "2": { "name": "keyword.control.heredoc.terraform" }
+          },
+          "end": "^\\s*(\\2)\\s*$",
+          "endCaptures": { "1": { "name": "keyword.control.heredoc.terraform" } },
+          "patterns": [
+            {
+              "begin": "^(?!\\s*(?:YAML|YML)\\s*$)",
+              "while": "^(?!\\s*(?:YAML|YML)\\s*$)",
+              "contentName": "meta.embedded.block.yaml",
+              "patterns": [{ "include": "source.yaml" }, { "include": "#templates" }]
+            }
+          ]
+        },
+        {
+          "begin": "(<<-?)\\s*(BASH|SH|SHELL|SCRIPT)\\s*$",
+          "beginCaptures": {
+            "1": { "name": "keyword.operator.heredoc.terraform" },
+            "2": { "name": "keyword.control.heredoc.terraform" }
+          },
+          "end": "^\\s*(\\2)\\s*$",
+          "endCaptures": { "1": { "name": "keyword.control.heredoc.terraform" } },
+          "patterns": [
+            {
+              "begin": "^(?!\\s*(?:BASH|SH|SHELL|SCRIPT)\\s*$)",
+              "while": "^(?!\\s*(?:BASH|SH|SHELL|SCRIPT)\\s*$)",
+              "contentName": "meta.embedded.block.shellscript",
+              "patterns": [{ "include": "#templates" }, { "include": "source.shell" }]
+            }
+          ]
+        },
+        {
+          "begin": "(<<-?)\\s*([\\p{L}_][\\w-]*)\\s*$",
+          "beginCaptures": {
+            "1": { "name": "keyword.operator.heredoc.terraform" },
+            "2": { "name": "keyword.control.heredoc.terraform" }
+          },
+          "contentName": "string.unquoted.heredoc.terraform",
+          "end": "^\\s*(\\2)\\s*$",
+          "endCaptures": { "1": { "name": "keyword.control.heredoc.terraform" } },
+          "patterns": [{ "include": "#templates" }]
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.terraform",
+      "match": "\\b\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b"
+    },
+    "for": {
+      "name": "meta.for.terraform",
+      "begin": "(?<![.\\w-])(?=for\\s+[\\p{L}_])",
+      "end": "(?=[\\]}])",
+      "patterns": [{ "include": "#for-header" }, { "include": "#expression" }]
+    },
+    "for-header": {
+      "match": "(?<![.\\w-])(for)\\s+([\\p{L}_][\\w-]*)(?:\\s*(,)\\s*([\\p{L}_][\\w-]*))?\\s+(in)\\b",
+      "captures": {
+        "1": { "name": "keyword.control.loop.terraform" },
+        "2": { "name": "variable.parameter.terraform" },
+        "3": { "name": "punctuation.separator.comma.terraform embedded.terraform" },
+        "4": { "name": "variable.parameter.terraform" },
+        "5": { "name": "keyword.control.loop.terraform" }
+      }
+    },
+    "for-iterator": {
+      "name": "variable.other.readwrite.terraform",
+      "match": "(?<![.\\w\"}])[a-z][a-z0-9]*_[\\w-]+(?=\\.[\\p{L}_][\\w-]*+(?!\\[|\\.(?!\\.\\.)))(?<!\\bfor\\s[\\w,\\s-]{1,99}\\sin\\b.{0,1000})"
+    },
+    "nested-for-iterator": {
+      "name": "variable.other.readwrite.terraform",
+      "match": "(?<![.\\w\"}])[a-z][a-z0-9]*_[\\w-]+(?=\\.[\\p{L}_][\\w-]*+(?!\\[|\\.(?!\\.\\.)))(?<!\\bfor\\s[\\w,\\s-]{1,99}\\sin\\b.{0,500}\\bfor\\s[\\w,\\s-]{1,99}\\sin\\b.{0,500})"
+    },
+    "dynamic-iterator": {
+      "name": "variable.other.readwrite.terraform",
+      "match": "(?<![.\\w\"}])[a-z][a-z0-9]*_[\\w-]+(?=\\.(?:value|key(?!\\s*[.\\[]))(?![\\w-]))"
+    },
+    "keywords": {
+      "patterns": [
+        { "name": "constant.language.terraform", "match": "(?<![.\\w-])(?:true|false|null)(?![\\w-])" },
+        { "name": "keyword.control.conditional.terraform", "match": "(?<![.\\w-])(?:if)(?![\\w-])" }
+      ]
+    },
+    "types": {
+      "match": "(?<![.\\w-])(?:(string|number|bool|any)(?![\\w(-])|(list|set|map|object|tuple|optional)(?=\\s*\\())",
+      "captures": {
+        "1": { "name": "support.type.primitive.terraform" },
+        "2": { "name": "support.type.constructor.terraform" }
+      }
+    },
+    "reference": {
+      "patterns": [
+        {
+          "name": "variable.other.readwrite.terraform",
+          "match": "(?<![.\\w])([a-z][a-z0-9]*_[\\w-]+|data|ephemeral|resource)(?=\\.)(?<=\\bfor\\s.{0,1000})(?<=\\bfor\\s+(?:[\\p{L}_][\\w-]*\\s*,\\s*)?\\1(?:\\s*,\\s*[\\p{L}_][\\w-]*)?\\s+in\\b.*)"
+        },
+        {
+          "match": "(?<![.\\w])(data|ephemeral|resource)(\\.)([\\p{L}_][\\w-]*)(\\.)([\\p{L}_][\\w-]*)",
+          "captures": {
+            "1": { "name": "variable.language.terraform" },
+            "2": { "name": "punctuation.accessor.terraform embedded.terraform" },
+            "3": { "name": "entity.name.type.class.reference.terraform" },
+            "4": { "name": "punctuation.accessor.terraform embedded.terraform" },
+            "5": { "name": "variable.other.readwrite.terraform" }
+          }
+        },
+        {
+          "match": "(?<![.\\w])(var|local|module|each|count|self|path|terraform)(?=\\.)",
+          "name": "variable.language.terraform"
+        },
+        {
+          "match": "(?<![.\\w])([a-z][a-z0-9]*_[\\w-]+)(\\.)([\\p{L}_][\\w-]*)",
+          "captures": {
+            "1": { "name": "entity.name.type.class.reference.terraform" },
+            "2": { "name": "punctuation.accessor.terraform embedded.terraform" },
+            "3": { "name": "variable.other.readwrite.terraform" }
+          }
+        },
+        {
+          "match": "(\\.)(\\*|[\\p{L}_][\\w-]*|\\d+)",
+          "captures": {
+            "1": { "name": "punctuation.accessor.terraform embedded.terraform" },
+            "2": { "name": "variable.other.property.terraform" }
+          }
+        }
+      ]
+    },
+    "function": {
+      "patterns": [
+        {
+          "begin": "\\b(?:(provider)|(core))(?=::)",
+          "beginCaptures": {
+            "1": { "name": "variable.language.terraform" },
+            "2": { "name": "entity.name.namespace.terraform" }
+          },
+          "end": "(?=[^\\w:-])|$",
+          "patterns": [
+            { "name": "punctuation.separator.namespace.terraform embedded.terraform", "match": "::" },
+            { "name": "support.function.builtin.terraform", "match": "(?<=core::)[\\p{L}_][\\w-]*(?=\\s*\\()" },
+            { "name": "support.function.provider.terraform", "match": "[\\p{L}_][\\w-]*(?=\\s*\\()" },
+            { "name": "entity.name.namespace.terraform", "match": "[\\p{L}_][\\w-]*" }
+          ]
+        },
+        { "name": "support.function.builtin.terraform", "match": "\\b[\\p{L}_]\\w*(?=\\s*\\()" }
+      ]
+    },
+    "object": {
+      "begin": "\\{",
+      "beginCaptures": { "0": { "name": "punctuation.section.braces.begin.terraform embedded.terraform" } },
+      "end": "\\}",
+      "endCaptures": { "0": { "name": "punctuation.section.braces.end.terraform embedded.terraform" } },
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#for" },
+        {
+          "match": "(?:^|\\G|(?<=,)|(?<=\\*/)(?<=(?:^|(?:^|[{,])\\s*/\\*+)[^*]*\\*/))\\s*(?:(\"(?:[^\"\\\\$%]|\\\\.|[$%](?!\\{))*\")|([\\p{L}_][\\w-]*(?:\\.[\\p{L}_][\\w-]*)*))\\s*(=(?![=>])|:(?!:))",
+          "captures": {
+            "1": { "name": "entity.other.attribute-name.key.terraform" },
+            "2": { "name": "entity.other.attribute-name.key.terraform" },
+            "3": { "name": "keyword.operator.assignment.terraform" }
+          }
+        },
+        {
+          "begin": "(?:^|\\G|(?<=,)|(?<=\\*/)(?<=(?:^|(?:^|[{,])\\s*/\\*+)[^*]*\\*/))\\s*(\")(?=((?:\\\\.|\\$\\$\\{|%%\\{|[$%]\\{((?:[^{}\"]|\"\\g<2>\"|\\{\\g<3>\\})*+)\\}|[$%](?!\\{)|[^\"\\\\$%])*+)\"\\s*(?:=(?![=>])|:(?!:)))",
+          "beginCaptures": { "1": { "name": "entity.other.attribute-name.key.terraform" } },
+          "end": "(\")\\s*([=:])|$",
+          "endCaptures": {
+            "1": { "name": "entity.other.attribute-name.key.terraform" },
+            "2": { "name": "keyword.operator.assignment.terraform" }
+          },
+          "patterns": [
+            { "include": "#templates" },
+            {
+              "name": "entity.other.attribute-name.key.terraform",
+              "match": "(?:\\\\.|[^\"\\\\$%]|\\$(?!\\$?\\{)|%(?!%?\\{))+"
+            }
+          ]
+        },
+        { "include": "#expression" }
+      ]
+    },
+    "brackets": {
+      "patterns": [
+        {
+          "begin": "\\[",
+          "beginCaptures": { "0": { "name": "punctuation.section.brackets.begin.terraform embedded.terraform" } },
+          "end": "\\]",
+          "endCaptures": { "0": { "name": "punctuation.section.brackets.end.terraform embedded.terraform" } },
+          "patterns": [{ "include": "#for" }, { "include": "#expression" }]
+        },
+        {
+          "begin": "\\(",
+          "beginCaptures": { "0": { "name": "punctuation.section.parens.begin.terraform embedded.terraform" } },
+          "end": "\\)",
+          "endCaptures": { "0": { "name": "punctuation.section.parens.end.terraform embedded.terraform" } },
+          "patterns": [{ "include": "#expression" }]
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.arrow.terraform", "match": "=>" },
+        { "name": "keyword.operator.terraform", "match": "==|!=|<=|>=|&&|\\|\\||\\.\\.\\.|[-+*/%<>!?:=]" },
+        { "name": "punctuation.separator.comma.terraform embedded.terraform", "match": "," }
+      ]
+    },
+    "identifier": {
+      "name": "variable.other.readwrite.terraform",
+      "match": "\\b[\\p{L}_][\\w-]*"
+    }
+  }
+}
