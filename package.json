@@ -4,10 +4,21 @@
   "description": "Syntax highlighting for Terraform, OpenTofu and HCL.",
   "version": "0.1.0",
   "publisher": "thiagobraga",
-  "engines": { "vscode": "^1.80.0" },
-  "categories": ["Programming Languages"],
-  "scripts": { "test": "node --test test/*.test.js" },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --no-dependencies"
+  },
   "devDependencies": {
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "ovsx": "^0.7.1",
+    "playwright-core": "^1.66.1",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.2.0"
   },
@@ -15,14 +26,25 @@
     "languages": [
       {
         "id": "terraform",
-        "aliases": ["Terraform"],
-        "extensions": [".tf", ".tfvars", ".tofu", ".tftest.hcl"],
+        "aliases": [
+          "Terraform"
+        ],
+        "extensions": [
+          ".tf",
+          ".tfvars",
+          ".tofu",
+          ".tftest.hcl"
+        ],
         "configuration": "./language-configuration.json"
       },
       {
         "id": "hcl",
-        "aliases": ["HCL"],
-        "extensions": [".hcl"],
+        "aliases": [
+          "HCL"
+        ],
+        "extensions": [
+          ".hcl"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -48,5 +70,10 @@
         }
       }
     ]
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thiagobraga/vscode-terraform.git"
   }
 }
