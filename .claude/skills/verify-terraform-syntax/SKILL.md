@@ -53,16 +53,16 @@ Screenshots and `report.json` go to `.verification/` (ignored by git), or to `--
 - For a grammar fix, run before and after into two folders.
 - `report.json` holds the editor background and a few token colors per theme.
 
-Screenshots shown in a PR are copied to `docs/verification/`.
+Never commit screenshots to any folder or branch. Upload them into the PR body with `gh pr edit <number> --body-file body.md --attach ./nord.png ...`: a `![Nord](./nord.png)` reference in the body is rewritten to the uploaded URL. Paths are relative to the body file.
 
 Rule: show screenshots in a table with 3 columns per row, each cell holding the name and its screenshot. This applies to PR descriptions, reports and replies that show them. Leave the unused cells of the last row empty.
 
 ```markdown
 | Monokai | Nord | One Dark |
 | --- | --- | --- |
-| ![Monokai](<url>/monokai.png) | ![Nord](<url>/nord.png) | ![One Dark](<url>/atom-one-dark.png) |
+| ![Monokai](./monokai.png) | ![Nord](./nord.png) | ![One Dark](./atom-one-dark.png) |
 | **GitHub Dark** | **GitHub Light** | |
-| ![GitHub Dark](<url>/github-dark-default.png) | ![GitHub Light](<url>/github-light-default.png) | |
+| ![GitHub Dark](./github-dark-default.png) | ![GitHub Light](./github-light-default.png) | |
 ```
 
 ## Cleanup
