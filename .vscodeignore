@@ -1,0 +1,9 @@
+# Allowlist: only what the extension needs at runtime goes into the VSIX.
+# Verify with `npx vsce ls`.
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!language-configuration.json
+!syntaxes/*.json
