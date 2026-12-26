@@ -34,7 +34,7 @@ echo '[{"filename":".github/workflows/ci.yml","patch":"@@ -1 +1 @@\n-a\n+b"}]' |
 
 echo '[]' | expect false "empty change list"
 
-echo '[{"filename":".release-manifest.json","patch":"@@ -1,3 +1,3 @@\n {\n-  \".\": \"0.1.1\"\n+  \".\": \"0.1.2\"\n }"}]' \
+echo '[{"filename":"release-manifest.json","patch":"@@ -1,3 +1,3 @@\n {\n-  \".\": \"0.1.1\"\n+  \".\": \"0.1.2\"\n }"}]' \
   | expect true "manifest only"
 
 echo "all passed"

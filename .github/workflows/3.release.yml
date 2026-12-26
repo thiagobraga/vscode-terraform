@@ -87,7 +87,7 @@ jobs:
           # GITHUB_TOKEN events never start workflows.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-config.json
-          manifest-file: .release-manifest.json
+          manifest-file: release-manifest.json
 
       # GitHub merges the release PR itself once the ruleset's required checks pass. Enabled
       # with the PAT so the merge starts the push run that tags and publishes.
