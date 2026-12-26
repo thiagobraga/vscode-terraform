@@ -55,6 +55,16 @@ Screenshots and `report.json` go to `.verification/` (ignored by git), or to `--
 
 Screenshots shown in a PR are copied to `docs/verification/`.
 
+Rule: show screenshots in a table with 3 columns per row, each cell holding the name and its screenshot. This applies to PR descriptions, reports and replies that show them. Leave the unused cells of the last row empty.
+
+```markdown
+| Monokai | Nord | One Dark |
+| --- | --- | --- |
+| ![Monokai](<url>/monokai.png) | ![Nord](<url>/nord.png) | ![One Dark](<url>/atom-one-dark.png) |
+| **GitHub Dark** | **GitHub Light** | |
+| ![GitHub Dark](<url>/github-dark-default.png) | ![GitHub Light](<url>/github-light-default.png) | |
+```
+
 ## Cleanup
 
 `drive.js` closes the VS Code it started and deletes its profile. Evidence stays. If a run is killed, remove the leftover `vt-*` folder in the system temp directory, and only processes whose command line contains that folder.
